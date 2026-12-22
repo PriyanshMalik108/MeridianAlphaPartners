@@ -96,6 +96,32 @@
   }, { threshold: 0.4 }) : null;
   $$('[data-count]').forEach(function (el) { if (cio && !reduce) el.textContent = (el.getAttribute('data-pre') || '') + '0' + (el.getAttribute('data-suf') || ''); cio ? cio.observe(el) : (el.textContent = (el.getAttribute('data-pre') || '') + (+el.getAttribute('data-count')).toLocaleString('en-IN') + (el.getAttribute('data-suf') || '')); });
 
+
+  /* ---------- background films ---------- */
+  $$('[data-film]').forEach(function (f) {
+    var v = $('video', f), sec = f.parentNode, btn = $('[data-filmctl]', sec), cap = $('.film-cap', sec), caps = [];
+    try { caps = JSON.parse(f.getAttribute('data-caps')) || []; } catch (e) {}
+    var conn = navigator.connection || {}, hd = innerWidth >= 1100 && !conn.saveData && !/2g/.test(conn.effectiveType || '');
+    var user = false, wantPlay = !reduce, started = false, ci = -1;
+    function setBtn() { if (!btn) return; var p = !v.paused; sec.classList.toggle('film-paused', !p); btn.setAttribute('aria-label', p ? 'Pause background film' : 'Play background film'); }
+    function start() {
+      if (started) return; started = true;
+      v.src = f.getAttribute(hd ? 'data-hd' : 'data-sd'); v.load();
+    }
+    function play() { start(); var pr = v.play(); if (pr && pr.catch) pr.catch(function () { setBtn(); }); }
+    v.addEventListener('playing', function () { f.classList.add('on'); setBtn(); });
+    v.addEventListener('pause', setBtn);
+    v.addEventListener('timeupdate', function () {
+      if (!cap || !caps.length) return; var t = v.currentTime, k = 0;
+      for (var i = 0; i < caps.length; i++) if (t >= caps[i][0]) k = i;
+      if (k !== ci) { ci = k; cap.classList.remove('in'); setTimeout(function () { $('b', cap).textContent = caps[k][1]; $('em', cap).textContent = caps[k][2]; cap.classList.add('in'); }, ci === 0 && !cap.classList.contains('was') ? 0 : 350); cap.classList.add('was'); }
+    });
+    if (btn) btn.addEventListener('click', function () { user = true; if (v.paused) { wantPlay = true; play(); } else { wantPlay = false; v.pause(); } });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { if (wantPlay) play(); } else if (started && !v.paused) v.pause(); }); }, { rootMargin: '200px 0px' }).observe(f);
+    } else if (wantPlay) play();
+    if (reduce) { sec.classList.add('film-paused'); if (btn) btn.setAttribute('aria-label', 'Play background film'); }
+  });
   /* parallax bands */
   var bands = $$('.band>img');
   if (bands.length && !reduce) {

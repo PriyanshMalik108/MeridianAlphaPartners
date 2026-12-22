@@ -764,3 +764,55 @@ html[dir="rtl"] .gl,html[dir="rtl"] .tagl{font-style:normal!important;font-famil
 .ask-chips.mini::-webkit-scrollbar{display:none}
 .ask-chips.mini button{flex:none}
 .sl small{margin-top:4px}
+
+/* ================= v2.2 cinematic + fit ================= */
+:root{--wrap:1680px;--pad:clamp(20px,4.6vw,80px)}
+/* background films */
+.film{position:absolute;inset:0;z-index:0;overflow:hidden;background:var(--abyss)}
+.film video,.film .film-p{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.film .film-p{animation:kb 22s var(--ease) forwards;transform:scale(1.06)}
+.film video{opacity:0;transition:opacity 1.4s var(--ease)}
+.film.on video{opacity:1}
+.film-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,10,20,.86) 0%,rgba(5,10,20,.6) 34%,rgba(5,10,20,.12) 70%,rgba(5,10,20,.05)),linear-gradient(0deg,rgba(5,10,20,.96) 0%,rgba(5,10,20,.35) 26%,transparent 50%),linear-gradient(180deg,rgba(5,10,20,.7) 0%,transparent 22%)}
+.film-shade::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 70% 40%,transparent 50%,rgba(5,10,20,.5));pointer-events:none}
+.hero-film{background:var(--abyss)}
+.hero-film .hero-in,.hero-film .wrap,.hero-film .scrollcue{position:relative;z-index:2}
+.hero-film .scrollcue{position:absolute}
+.hero-film h1{text-shadow:0 2px 40px rgba(5,10,20,.45)}
+.hero-film .lead{color:#C9D2DF}
+.film-ui{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:22px}
+.film-cap{display:flex;align-items:center;gap:14px;opacity:0;transform:translateY(8px);transition:opacity .5s var(--ease),transform .6s var(--ease)}
+.film-cap.in{opacity:1;transform:none}
+.film-cap i{width:28px;height:1px;background:var(--gold)}
+.film-cap b{display:block;font:500 1.05rem/1.2 var(--serif);color:#fff;letter-spacing:.01em}
+.film-cap em{display:block;font:400 .64rem/1.4 var(--mono);font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:var(--dtx3);margin-top:3px}
+.film-btn{width:44px;height:44px;border-radius:50%;border:1px solid rgba(233,237,244,.28);background:rgba(5,10,20,.35);color:#fff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:border-color .3s,background-color .3s,transform .35s var(--ease)}
+.film-btn:hover{border-color:var(--gold);background:rgba(201,169,106,.15);transform:scale(1.06)}
+.film-btn svg{width:16px;height:16px;fill:currentColor}
+.film-btn .pl{display:none}
+.film-paused .film-btn .pz{display:none}.film-paused .film-btn .pl{display:block}
+.band-film{min-height:92vh}
+.band-film .film{z-index:-2}
+.band-film::before{display:none}
+.band-film .film-shade{background:linear-gradient(0deg,rgba(5,10,20,.94) 0%,rgba(5,10,20,.45) 50%,rgba(5,10,20,.25)),linear-gradient(90deg,rgba(5,10,20,.6),transparent 60%)}
+.band-film .film-ui{margin:46px 0 0}
+@media (max-width:900px){.hero:not(.hero-film) .hero-in{padding-bottom:58vw}.hero-film .hero-in{padding-bottom:30px}.film-shade{background:linear-gradient(0deg,rgba(5,10,20,.97) 0%,rgba(5,10,20,.55) 45%,rgba(5,10,20,.35) 100%)}}
+@media (max-width:900px){.hero-film .hero-in{padding-bottom:30px!important}}
+/* doors inside the grid */
+.doors{gap:14px;background:none}
+.door{border-radius:2px}
+/* page heroes: brighter, cleaner */
+.ph-hero{min-height:84vh}
+.ph-hero.short{min-height:68vh}
+.ph-hero>img{opacity:.95}
+.ph-hero::before{background:linear-gradient(90deg,rgba(5,10,20,.9) 0%,rgba(5,10,20,.62) 38%,rgba(5,10,20,.12) 78%),linear-gradient(0deg,rgba(5,10,20,.92),transparent 46%),linear-gradient(180deg,rgba(5,10,20,.65),transparent 25%)}
+/* thesis tighter, less faded */
+.step{min-height:62vh;opacity:.32}
+/* no stray edge lines */
+html,body{overflow-x:clip}
+.split .ph,.step .ph,.card .ph,.feature .ph,.leader .ph{background:var(--navy)}
+.hero-film .scrollcue{display:none}
+.band-film .film-shade{background:linear-gradient(0deg,rgba(5,10,20,.9) 0%,rgba(5,10,20,.3) 45%,rgba(5,10,20,.1)),linear-gradient(90deg,rgba(5,10,20,.55),transparent 55%)}
+.eyebrow{line-height:1.5}
+@media (max-width:700px){.film-ui{flex-direction:row-reverse;justify-content:flex-end}.film-btn{flex:none}}
+@media (max-width:700px){.film-ui{padding-right:64px}.hero-film .film-shade{background:linear-gradient(0deg,rgba(5,10,20,.95) 0%,rgba(5,10,20,.5) 40%,rgba(5,10,20,.25) 75%,rgba(5,10,20,.55) 100%)}}
