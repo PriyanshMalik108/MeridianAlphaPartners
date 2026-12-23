@@ -135,7 +135,7 @@
     var box = $('.chaps', sec);
     if (box) { box.style.setProperty('--n', clips.length); box.innerHTML = clips.map(function (c, i) { return '<button class="chap" type="button" role="tab" data-chap="' + i + '"><b>' + c[3] + '</b><small>' + c[4] + '</small><i><u></u></i></button>'; }).join(''); }
     var chs = $$('.chap', sec), jumpTo = -1;
-    var GR = { day: 'saturate(1.18) contrast(1.06) brightness(1.03)', dusk: 'saturate(1.22) contrast(1.05) sepia(.08) brightness(1.02)', night: 'saturate(1.15) contrast(1.08) sepia(.1) brightness(1.06)' };
+    var GR = { day: 'brightness(1.17) contrast(1.03) saturate(1.16)', dusk: 'brightness(1.1) contrast(1.04) saturate(1.22)', night: 'brightness(1) contrast(1.16) saturate(1.25)' };
     function setChap(i) { chs.forEach(function (c, k) { c.classList.toggle('on', k === i); c.classList.toggle('done', k < i); c.setAttribute('aria-selected', k === i ? 'true' : 'false'); var u = $('u', c); if (u && k !== i) u.style.transform = k < i ? 'scaleX(1)' : 'scaleX(0)'; }); }
     chs.forEach(function (c, k) { c.addEventListener('click', function () { if (dead || cur < 0) return; var nv = V[1 - cur]; jumpTo = k; nv._jump = true; load(nv, k, clips.length); }); });
     function setBtn() { sec.classList.toggle('film-paused', paused); if (btn) btn.setAttribute('aria-label', paused ? 'Play background film' : 'Pause background film'); }
@@ -154,7 +154,7 @@
       var old = cur >= 0 ? V[cur] : null; cur = V.indexOf(v); v._due = false; v.loop = false;
       var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
       v.classList.add('on'); if (old) old.classList.remove('on');
-      v.style.filter = GR[clips[v._i][6]] || ''; f.classList.add('on', 'clips'); sec.classList.add('chaps-on'); okAny = true; setCap(clips[v._i]); setChap(v._i); setBtn();
+      v.style.filter = GR[clips[v._i][6]] || 'none'; sec.setAttribute('data-tone', clips[v._i][6] || 'night'); f.classList.add('on', 'clips'); sec.classList.add('chaps-on'); okAny = true; setCap(clips[v._i]); setChap(v._i); setBtn();
       var nv = V[1 - cur];
       setTimeout(function () { if (old) old.pause(); load(nv, (v._i + 1) % clips.length, clips.length); }, 1500);
     }
