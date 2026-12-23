@@ -480,20 +480,51 @@
     addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
   });
 
-  /* ---------- v9: horizontal rails ---------- */
+  /* ---------- v10: horizontal rails (pinned on desktop, swipe on touch) ---------- */
   $$('.rail-wrap').forEach(function (w) {
-    var r = $('[data-rail]', w), bar = $('[data-rail-bar]', w);
+    var r = $('[data-rail]', w), bar = $('[data-rail-bar]', w), sec = w.closest('section');
+    var mq = matchMedia('(min-width:1000px) and (pointer:fine)');
+    var pinned = false, travel = 0, stick = null, x = 0;
     function step() { var c = r.querySelector('.rc'); return c ? c.getBoundingClientRect().width + 20 : 400; }
-    function upd() { var m = r.scrollWidth - r.clientWidth; var p = m > 0 ? r.scrollLeft / m : 0; if (bar) { bar.style.width = Math.max(12, (r.clientWidth / r.scrollWidth) * 100) + '%'; bar.style.left = (p * (100 - parseFloat(bar.style.width))) + '%'; } }
-    $('[data-rail-prev]', w).addEventListener('click', function () { r.scrollBy({ left: -step(), behavior: 'smooth' }); });
-    $('[data-rail-next]', w).addEventListener('click', function () { r.scrollBy({ left: step(), behavior: 'smooth' }); });
-    r.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
-    var down = false, sx = 0, sl = 0, moved = false;
-    r.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') return; down = true; moved = false; sx = e.clientX; sl = r.scrollLeft; r.classList.add('drag'); });
-    addEventListener('pointermove', function (e) { if (!down) return; var dx = e.clientX - sx; if (Math.abs(dx) > 4) moved = true; r.scrollLeft = sl - dx; });
-    addEventListener('pointerup', function () { if (!down) return; down = false; r.classList.remove('drag'); });
-    r.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
-    r.setAttribute('data-lenis-prevent-wheel', '');
+    function setBar(p) { if (!bar) return; var vis = pinned ? (r.clientWidth / (r.clientWidth + travel)) : (r.clientWidth / r.scrollWidth); var wpc = Math.max(12, vis * 100); bar.style.width = wpc + '%'; bar.style.left = (p * (100 - wpc)) + '%'; }
+    function nativeUpd() { var m = r.scrollWidth - r.clientWidth; setBar(m > 0 ? r.scrollLeft / m : 0); }
+    function measure() {
+      if (!pinned) return;
+      r.style.transform = 'none';
+      var last = r.lastElementChild; travel = last ? Math.max(0, last.offsetLeft + last.offsetWidth + parseFloat(getComputedStyle(r).paddingLeft) - r.clientWidth) : 0;
+      sec.style.height = (stick.offsetHeight + travel) + 'px';
+      pinUpd();
+    }
+    function prog() { var top = sec.getBoundingClientRect().top; var hdr = parseFloat(getComputedStyle(doc.documentElement).getPropertyValue('--hdr')) || 80; return travel ? Math.max(0, Math.min(1, (hdr - top) / travel)) : 0; }
+    function pinUpd() { if (!pinned) return; var p = prog(); x = -p * travel; r.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)'; setBar(p); }
+    function enablePin() {
+      if (pinned || !sec) return; pinned = true;
+      stick = doc.createElement('div'); stick.className = 'pin-stick';
+      while (sec.firstChild) stick.appendChild(sec.firstChild);
+      sec.appendChild(stick); sec.classList.add('pinned-sec'); w.classList.add('pinned');
+      measure();
+    }
+    function disablePin() {
+      if (!pinned) return; pinned = false;
+      while (stick.firstChild) sec.insertBefore(stick.firstChild, stick); stick.remove(); stick = null;
+      sec.classList.remove('pinned-sec'); w.classList.remove('pinned'); sec.style.height = ''; r.style.transform = '';
+      nativeUpd();
+    }
+    function mode() { if (mq.matches && !reduce) enablePin(); else disablePin(); }
+    function go(dir) {
+      if (pinned) { var p = prog() + dir * (step() / Math.max(1, travel)); p = Math.max(0, Math.min(1, p)); var hdr = parseFloat(getComputedStyle(doc.documentElement).getPropertyValue('--hdr')) || 80; var y = sec.getBoundingClientRect().top + scrollY - hdr + p * travel; if (window.__lenis) window.__lenis.scrollTo(y, { duration: 0.9 }); else scrollTo({ top: y, behavior: 'smooth' }); }
+      else r.scrollBy({ left: dir * step(), behavior: 'smooth' });
+    }
+    $('[data-rail-prev]', w).addEventListener('click', function () { go(-1); });
+    $('[data-rail-next]', w).addEventListener('click', function () { go(1); });
+    r.addEventListener('scroll', function () { if (!pinned) nativeUpd(); }, { passive: true });
+    addEventListener('scroll', pinUpd, { passive: true });
+    addEventListener('resize', function () { mode(); measure(); if (!pinned) nativeUpd(); });
+    if (mq.addEventListener) mq.addEventListener('change', mode);
+    addEventListener('load', measure);
+    // keyboard focus inside a pinned rail: bring the card into view
+    r.addEventListener('focusin', function (e) { if (!pinned) return; var c = e.target.closest('.rc'); if (!c) return; var idx = [].indexOf.call(r.children, c); var p = Math.max(0, Math.min(1, (idx * step()) / Math.max(1, travel))); var hdr = parseFloat(getComputedStyle(doc.documentElement).getPropertyValue('--hdr')) || 80; scrollTo(0, sec.getBoundingClientRect().top + scrollY - hdr + p * travel); });
+    mode(); nativeUpd();
   });
 
   /* ---------- v9: ecosystem constellation ---------- */
