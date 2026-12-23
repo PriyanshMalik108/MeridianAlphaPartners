@@ -1625,3 +1625,4 @@ body{background:#F8F6F1}
 .ep .soon{font:500 .62rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#E9CF98;border:1px solid rgba(233,207,152,.4);border-radius:999px;padding:8px 12px;white-space:nowrap}
 .ep{cursor:default}
 .ep .pl{width:auto;height:auto;border:0!important;border-radius:0}
+@media (max-width:480px){.route{grid-template-columns:1fr}}
