@@ -157,13 +157,13 @@
     });
     if (btn) btn.addEventListener('click', function () { paused = !paused; var v = V[cur]; if (v) { if (paused) v.pause(); else v.play(); } setBtn(); });
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (e) { visible = e.isIntersecting; var v = V[cur]; if (!v) return; if (visible && !paused) v.play(); else v.pause(); }); }, { rootMargin: '120px 0px' }).observe(f);
-    setTimeout(function () { if (!okAny) giveUp(); }, 9000);
+    setTimeout(function () { if (!okAny) giveUp(); }, 15000);
     load(V[0], 0, clips.length);
   }
   $$('[data-film]').forEach(function (f) {
     var clips = null; try { clips = JSON.parse(f.getAttribute('data-clips') || 'null'); } catch (e) {}
     var conn = navigator.connection || {};
-    if (clips && clips.length && !reduce && !conn.saveData && innerWidth >= 768) playlist(f, clips, function () { initLocal(f); });
+    if (clips && clips.length && !reduce && !conn.saveData) playlist(f, clips, function () { initLocal(f); });
     else initLocal(f);
   });
 
