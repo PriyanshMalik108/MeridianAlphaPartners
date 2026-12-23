@@ -103,10 +103,12 @@
     try { caps = JSON.parse(f.getAttribute('data-caps')) || []; } catch (e) {}
     var conn = navigator.connection || {}, hd = innerWidth >= 1100 && !conn.saveData && !/2g/.test(conn.effectiveType || '');
     var user = false, wantPlay = !reduce, started = false, ci = -1;
+    var mob = f.getAttribute('data-mob') && innerWidth < 768 && innerHeight > innerWidth;
+    if (mob) { try { caps = JSON.parse(f.getAttribute('data-mcaps')) || caps; } catch (e) {} var pp = $('.film-p', f); if (pp) { pp.removeAttribute('srcset'); pp.src = f.getAttribute('data-mposter'); } }
     function setBtn() { if (!btn) return; var p = !v.paused; sec.classList.toggle('film-paused', !p); btn.setAttribute('aria-label', p ? 'Pause background film' : 'Play background film'); }
     function start() {
       if (started) return; started = true;
-      v.src = f.getAttribute(hd ? 'data-hd' : 'data-sd'); v.load();
+      v.src = mob ? f.getAttribute('data-mob') : f.getAttribute(hd ? 'data-hd' : 'data-sd'); v.load();
     }
     function play() { start(); var pr = v.play(); if (pr && pr.catch) pr.catch(function () { setBtn(); }); }
     v.addEventListener('playing', function () { f.classList.add('on'); setBtn(); });

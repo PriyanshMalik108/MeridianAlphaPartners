@@ -1338,3 +1338,10 @@ html.lenis,html.lenis body{height:auto}
 .marq .mc .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#6FCF97;box-shadow:0 0 8px rgba(111,207,151,.8)}
 .marq .mc .dot.off{background:#5E6A7C;box-shadow:none}
 .marq .mc::after{border-color:rgba(201,169,106,.5)}
+/* v7: own Dubai drone film, brighter hero */
+.hero-film .film-shade{background:
+  linear-gradient(90deg,rgba(8,20,40,.78) 0%,rgba(8,20,40,.5) 28%,rgba(8,20,40,.12) 55%,rgba(8,20,40,0) 75%),
+  linear-gradient(0deg,rgba(8,20,40,.85) 0%,rgba(8,20,40,.25) 20%,rgba(8,20,40,0) 40%),
+  linear-gradient(180deg,rgba(8,20,40,.45) 0%,rgba(8,20,40,0) 18%)}
+@media (max-width:900px){.hero-film .film-shade{background:linear-gradient(0deg,rgba(8,20,40,.94) 0%,rgba(8,20,40,.7) 38%,rgba(8,20,40,.15) 65%,rgba(8,20,40,.35) 100%)}}
+.hero-film h1,.hero-film .lead{text-shadow:0 2px 24px rgba(5,10,20,.35)}
