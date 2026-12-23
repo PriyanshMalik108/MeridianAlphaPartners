@@ -108,7 +108,7 @@
     function setBtn() { if (!btn) return; var p = !v.paused; sec.classList.toggle('film-paused', !p); btn.setAttribute('aria-label', p ? 'Pause background film' : 'Play background film'); }
     function start() {
       if (started) return; started = true;
-      v.src = mob ? f.getAttribute('data-mob') : f.getAttribute(hd ? 'data-hd' : 'data-sd'); v.load();
+      v.src = mob ? f.getAttribute(/(^|-)([23])g$/.test(conn.effectiveType || '') && f.getAttribute('data-mobsd') ? 'data-mobsd' : 'data-mob') : f.getAttribute(hd ? 'data-hd' : 'data-sd'); v.load();
     }
     function play() { start(); var pr = v.play(); if (pr && pr.catch) pr.catch(function () { setBtn(); }); }
     v.addEventListener('playing', function () { f.classList.add('on'); setBtn(); });
