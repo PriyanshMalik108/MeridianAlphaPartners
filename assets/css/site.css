@@ -1495,3 +1495,14 @@ body{background:#F8F6F1}
   .eco-box{aspect-ratio:auto;height:min(40vh,340px);max-width:560px;margin:0 auto}
   .eco-c{min-height:52vh;justify-content:flex-end;padding-bottom:12vh}
 }
+/* v9.1: tidy mobile hero stack */
+@media (max-width:560px){
+  .hero-film .btns{display:grid;grid-template-columns:1fr;gap:12px;width:100%}
+  .hero-film .btns .btn{width:100%;justify-content:space-between}
+  .hero-film .dl-row{display:grid;grid-template-columns:1fr;gap:10px}
+  .hero-film .dl{width:100%;justify-content:flex-start}
+  .hero-film .dl small{margin-left:auto}
+  .hero-ui{flex-wrap:wrap}
+  .chaps-on .hero-ui .film-cap{display:flex;flex-basis:100%;order:3}
+  .chaps-on .chaps{display:grid}
+}
