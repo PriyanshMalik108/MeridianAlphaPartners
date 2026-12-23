@@ -147,7 +147,7 @@
       v.onerror = function () { fails++; load(v, (i + 1) % clips.length, tries - 1); };
       v.onloadedmetadata = function () { try { v.currentTime = c[1]; } catch (e) {} };
       v.oncanplay = function () { if (v._ready) return; v._ready = true; if ((cur < 0 || v._jump) && !paused && visible) { v._jump = false; show(v); } };
-      v.src = innerWidth < 1100 ? c[0].replace('map-1080', 'map-720') : c[0]; v.load();
+      v.src = innerWidth < 1100 ? c[0].replace('map-1080', 'map-720').replace('bk-1080', 'bk-720') : c[0]; v.load();
     }
     function show(v) {
       if (dead) return;
