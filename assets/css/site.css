@@ -1719,7 +1719,7 @@ html[dir=rtl] input[type=range]{direction:ltr}
 .mk-segs span{flex:1;height:2px;background:rgba(233,237,244,.18);border-radius:2px;overflow:hidden}
 .mk-segs u{display:block;height:100%;background:var(--gold2);transform:scaleX(0);transform-origin:left;transition:transform .25s linear}
 .mk-bar{display:flex;align-items:flex-end;gap:16px}
-.mk-tabs{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.mk-tabs{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 .mk-tab{position:relative;text-align:start;padding:14px 14px 16px;border:1px solid rgba(233,237,244,.14);border-radius:14px;background:rgba(5,10,20,.34);color:var(--dtx2);cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:border-color .3s,background-color .3s,color .3s,transform .3s var(--ease);overflow:hidden;min-width:0}
 .mk-tab:hover{border-color:rgba(201,169,106,.5);color:#fff;transform:translateY(-2px)}
 .mk-tab.on{border-color:rgba(201,169,106,.7);background:rgba(201,169,106,.12);color:#fff}
