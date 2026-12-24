@@ -1772,3 +1772,4 @@ html[dir=rtl] .mk-tab u,html[dir=rtl] .mk-segs u{transform-origin:right}
 }
 @media (max-width:860px) and (max-height:560px){.mkts{height:calc(340px + 112px)}.mk-stage{height:340px}.mkts .mk-now{bottom:calc(100% - 340px + 14px)}}
 @media (max-width:860px){.mk-shade{background:linear-gradient(180deg,rgba(3,7,15,.78) 0%,rgba(3,7,15,.2) 34%,rgba(3,7,15,0) 55%,rgba(3,7,15,.95) 100%)}.mk-head .eyebrow{text-shadow:0 1px 10px rgba(0,0,0,.7)}.mk-head h2{font-size:clamp(2rem,9vw,2.6rem)}}
+.mkts[data-tone=day] .mk-shade{opacity:.78}.mkts[data-tone=dusk] .mk-shade{opacity:.88}

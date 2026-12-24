@@ -582,7 +582,7 @@
     // upgrade to real-time 3D when the section approaches
     if ('IntersectionObserver' in window && !/[?&]no3d/.test(location.search)) {
       var io3 = new IntersectionObserver(function (es) { if (!es.some(function (e) { return e.isIntersecting; })) return; io3.disconnect();
-        import('./eco3d.js?v=my19hr2l').then(function (m) { if (m.mount(eco)) { eco.classList.add('is-3d'); } }).catch(function () {}); }, { rootMargin: '800px 0px' });
+        import('./eco3d.js?v=my1azihs').then(function (m) { if (m.mount(eco)) { eco.classList.add('is-3d'); } }).catch(function () {}); }, { rootMargin: '800px 0px' });
       io3.observe(eco);
     }
   });
@@ -616,62 +616,77 @@
     });
   });
 
-  /* ---------- v12: Global markets film (morning -> evening -> night per market) ---------- */
+  /* ---------- v12.1: Global markets — one edited film per market (self-hosted) ---------- */
   $$('[data-markets]').forEach(function (stage) {
     var M; try { M = JSON.parse(stage.getAttribute('data-markets')); } catch (e) { return; }
     var sec = stage.closest('.mkts'), tabs = $$('.mk-tab', sec), btn = $('[data-mk-ctl]', sec), poster = $('.mk-poster', stage), shade = $('.mk-shade', stage);
     var elCity = $('[data-mk-city]', sec), elName = $('[data-mk-name]', sec), elEx = $('[data-mk-ex]', sec), elTz = $('[data-mk-tz]', sec), elPlace = $('[data-mk-place]', sec), elTime = $('[data-mk-time]', sec), segs = $('[data-mk-segs]', sec);
-    var GR = { day: 'brightness(1.12) contrast(1.05) saturate(1.14)', dusk: 'brightness(1.06) contrast(1.06) saturate(1.2)', night: 'brightness(1.02) contrast(1.14) saturate(1.22)' };
     var conn = navigator.connection || {}, noVid = reduce || conn.saveData;
+    var small = innerWidth < 1100 || /2g|3g/.test(conn.effectiveType || '');
+    function src(m) { return small ? m.film.replace('-1080.', '-720.') : m.film; }
     function mk() { var v = doc.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto'; v.className = 'mk-v'; v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1; stage.insertBefore(v, shade); return v; }
-    var V = noVid ? [] : [mk(), mk()], cur = -1, mi = 0, ci = 0, started = false, paused = false, visible = false, fails = 0, guard = null;
-    function T(s) { return (window.MAP_T && window.MAP_T(s)) || s; }
+    var V = noVid ? [] : [mk(), mk()], cur = -1, mi = 0, started = false, paused = false, visible = false, shotK = -1, want = -1;
     function setMarket(i) {
-      mi = i; var m = M[i];
-      tabs.forEach(function (t, k) { t.classList.toggle('on', k === i); t.classList.toggle('done', false); t.setAttribute('aria-selected', k === i ? 'true' : 'false'); var u = $('u', t); if (u && k !== i) u.style.transform = 'scaleX(0)'; });
+      mi = i; var m = M[i]; shotK = -1;
+      tabs.forEach(function (t, k) { t.classList.toggle('on', k === i); t.setAttribute('aria-selected', k === i ? 'true' : 'false'); var u = $('u', t); if (u && k !== i) u.style.transform = 'scaleX(0)'; });
+      var tb = tabs[i], row = tb && tb.parentNode; if (row && row.scrollWidth > row.clientWidth + 4) { var x = Math.max(0, tb.offsetLeft - (row.clientWidth - tb.offsetWidth) / 2); if (getComputedStyle(row).direction === 'rtl') x = Math.min(0, x - (row.scrollWidth - row.clientWidth)); try { row.scrollTo({ left: x, behavior: 'smooth' }); } catch (e) { row.scrollLeft = x; } }
       sec.classList.add('mk-swap'); setTimeout(function () { if (elCity) elCity.textContent = m.city; if (elName) elName.textContent = m.name; if (elEx) elEx.textContent = m.ex; if (elTz) { elTz.setAttribute('data-tz', m.tz); try { elTz.textContent = new Intl.DateTimeFormat('en-GB', { timeZone: m.tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()); } catch (e) {} } sec.classList.remove('mk-swap'); }, 280);
-      if (segs) segs.innerHTML = m.clips.map(function (c, k) { return '<span data-s="' + k + '"><u></u></span>'; }).join('');
-      if (poster) poster.style.backgroundImage = "url('" + m.poster + "')";
+      if (segs) segs.innerHTML = m.shots.map(function (c, k) { return '<span data-s="' + k + '"><u></u></span>'; }).join('');
+      if (poster && cur < 0) poster.style.backgroundImage = "url('" + m.poster + "')";
+      setShot(0, true);
     }
-    function setShot(c) { if (elPlace) { sec.classList.add('mk-shot-out'); setTimeout(function () { elPlace.textContent = c[3]; elTime.textContent = c[4]; sec.classList.remove('mk-shot-out'); }, 260); } }
-    function segUpd(k, p) { if (!segs) return; $$('span', segs).forEach(function (s, j) { var u = $('u', s); if (u) u.style.transform = 'scaleX(' + (j < k ? 1 : j > k ? 0 : p).toFixed(3) + ')'; }); var tb = tabs[mi] && $('u', tabs[mi]); if (tb) { var n = M[mi].clips.length; tb.style.transform = 'scaleX(' + ((k + p) / n).toFixed(3) + ')'; } }
-    function next(m, c) { c++; if (c >= M[m].clips.length) { c = 0; m = (m + 1) % M.length; } return [m, c]; }
-    function load(v, m, c, tries) {
-      if (tries <= 0) return; var clip = M[m].clips[c]; v._m = m; v._c = c; v._ready = false; v._due = false;
-      v.onerror = function () { fails++; var n = next(m, c); load(v, n[0], n[1], tries - 1); };
-      v.onloadedmetadata = function () { try { v.currentTime = clip[1]; } catch (e) {} };
-      v.oncanplay = function () { if (v._ready) return; v._ready = true; if ((cur < 0 || v._jump) && !paused && visible) { v._jump = false; show(v); } };
-      v.src = clip[0]; v.load();
+    function setShot(k, now) {
+      var m = M[mi]; if (k === shotK || !m.shots[k]) return; shotK = k; var c = m.shots[k];
+      sec.setAttribute('data-tone', c[2]);
+      if (!elPlace) return; sec.classList.add('mk-shot-out'); setTimeout(function () { elPlace.textContent = c[0]; elTime.textContent = c[1]; sec.classList.remove('mk-shot-out'); }, now ? 0 : 260);
+    }
+    function progress(t) {
+      var m = M[mi], ch = m.chap, k = 0; for (var i = 0; i < ch.length; i++) if (t >= ch[i]) k = i;
+      setShot(k);
+      if (segs) $$('span', segs).forEach(function (s, j) { var u = $('u', s); if (!u) return; var a = ch[j], b = j + 1 < ch.length ? ch[j + 1] : m.dur; u.style.transform = 'scaleX(' + Math.max(0, Math.min(1, (t - a) / (b - a))).toFixed(3) + ')'; });
+      var tb = tabs[mi] && $('u', tabs[mi]); if (tb) tb.style.transform = 'scaleX(' + Math.min(1, t / m.dur).toFixed(3) + ')';
+    }
+    function load(v, i, g) {
+      v._m = i; v._ready = false; v._go = !!g;
+      v.oncanplay = function () { if (v._ready) return; v._ready = true; if (v._go) show(v); };
+      v.onerror = function () { if (v._go) { v._go = false; setTimeout(function () { go((i + 1) % M.length); }, 400); } };
+      v.poster = M[i].poster; v.src = src(M[i]); v.load();
     }
     function show(v) {
-      var old = cur >= 0 ? V[cur] : null; cur = V.indexOf(v); v._due = false;
+      if (paused || !visible) { v._go = true; return; }
+      var old = cur >= 0 ? V[cur] : null; cur = V.indexOf(v); v._go = false;
       if (v._m !== mi) setMarket(v._m);
-      var clip = M[v._m].clips[v._c];
-      v.style.filter = GR[clip[6]] || 'none'; v.style.transition = 'none'; v.style.transform = 'scale(1.0)';
+      try { v.currentTime = 0; } catch (e) {}
       var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
-      requestAnimationFrame(function () { v.style.transition = 'opacity 1.2s var(--ease), transform ' + (clip[2] + 1.5) + 's linear'; v.style.transform = 'scale(1.075)'; v.classList.add('on'); if (old) old.classList.remove('on'); });
-      sec.setAttribute('data-tone', clip[6]); sec.classList.add('mk-live'); setShot(clip); segUpd(v._c, 0);
-      var nv = V[1 - cur]; setTimeout(function () { if (old) { old.pause(); } var n = next(v._m, v._c); load(nv, n[0], n[1], 6); }, 1300);
+      v.style.transition = 'none'; v.style.transform = 'scale(1)';
+      requestAnimationFrame(function () { requestAnimationFrame(function () { v.style.transition = 'opacity 1s var(--ease), transform ' + (M[v._m].dur + 2) + 's linear'; v.style.transform = 'scale(1.06)'; v.classList.add('on'); if (old) old.classList.remove('on'); }); });
+      sec.classList.add('mk-live');
+      setTimeout(function () { if (old && old !== V[cur]) old.pause(); }, 1100);
+    }
+    function go(i) {
+      if (noVid) { setMarket(i); return; }
+      want = i; var nv = cur >= 0 ? V[1 - cur] : V[0];
+      if (nv._m === i && nv._ready) { show(nv); return; }
+      load(nv, i, true);
     }
     V.forEach(function (v) {
       v.addEventListener('timeupdate', function () {
-        if (V[cur] !== v || paused) return;
-        var clip = M[v._m].clips[v._c], end = Math.min(clip[1] + clip[2], (v.duration || 1e9) - 0.25);
-        segUpd(v._c, Math.max(0, Math.min(1, (v.currentTime - clip[1]) / Math.max(0.1, end - clip[1]))));
-        if (v.currentTime >= end - 1.2) v._due = true;
-        if (v._due) { var nv = V[1 - cur]; if (nv._ready) show(nv); else if (v.duration && v.currentTime >= v.duration - 0.35) { try { v.currentTime = clip[1]; } catch (e) {} } }
+        if (V[cur] !== v) return; var m = M[v._m], t = v.currentTime;
+        progress(t);
+        var nv = V[1 - cur], nx = (v._m + 1) % M.length;
+        if (t > m.dur * 0.55 && nv._m !== nx) load(nv, nx);          // preload the next market
+        if (t >= (v.duration || m.dur) - 0.45 && !paused) { if (nv._m === nx && nv._ready) show(nv); else if (nv._m !== nx) load(nv, nx, true); else nv._go = true; }
       });
+      v.addEventListener('ended', function () { if (V[cur] === v && !paused) go((v._m + 1) % M.length); });
     });
-    function jump(m) { if (noVid) { setMarket(m); return; } var nv = cur >= 0 ? V[1 - cur] : V[0]; nv._jump = true; if (cur < 0) { setMarket(m); } load(nv, m, 0, 6); }
-    tabs.forEach(function (t, k) { t.addEventListener('click', function () { if (k === mi && cur >= 0) return; setMarket(k); jump(k); }); });
+    tabs.forEach(function (t, k) { t.addEventListener('click', function () { if (k === mi && cur >= 0) { var v = V[cur]; try { v.currentTime = 0; } catch (e) {} return; } setMarket(k); go(k); }); });
     function setBtn() { sec.classList.toggle('film-paused', paused); if (btn) btn.setAttribute('aria-label', paused ? 'Play market films' : 'Pause market films'); }
-    if (btn) btn.addEventListener('click', function () { paused = !paused; var v = V[cur]; if (v) { if (paused) v.pause(); else { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } } setBtn(); });
+    if (btn) btn.addEventListener('click', function () { paused = !paused; var v = V[cur]; if (v) { if (paused) v.pause(); else { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } } else if (!paused) V.forEach(function (x) { if (x._go && x._ready) show(x); }); setBtn(); });
     if (noVid && btn) btn.hidden = true;
     setMarket(0);
-    function start() { if (started || noVid) return; started = true; load(V[0], 0, 0, 6); }
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (e) { visible = e.isIntersecting; if (visible) start(); var v = V[cur]; if (!v) { if (visible && V[0] && V[0]._ready && !paused) show(V[0]); return; } if (visible && !paused) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } else v.pause(); }); }, { rootMargin: '200px 0px' }).observe(stage);
+    function start() { if (started || noVid) return; started = true; go(0); }
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (e) { visible = e.isIntersecting; if (visible) start(); var v = V[cur]; if (!v) { if (visible) V.forEach(function (x) { if (x._go && x._ready) show(x); }); return; } if (visible && !paused) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } else v.pause(); }); }, { rootMargin: '200px 0px' }).observe(stage);
     else { visible = true; start(); }
-    // without video (reduced motion / data saver): rotate posters slowly
     if (noVid) setInterval(function () { if (visible) setMarket((mi + 1) % M.length); }, 7000);
   });
 })();
