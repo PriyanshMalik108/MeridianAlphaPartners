@@ -1,5 +1,5 @@
 // MAP ecosystem — real-time 3D capital network (three.js). Loaded lazily by site.js.
-import * as THREE from './three.module.min.js?v=my1cjhof';
+import * as THREE from './three.module.min.js?v=my1oy6m8';
 
 const GOLD = new THREE.Color('#E3C68C');
 const GOLD_D = new THREE.Color('#B8925A');
@@ -19,11 +19,13 @@ export function mount(eco) {
   const core = eco.querySelector('.eco-core');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { return false; }
+  const touch = matchMedia('(pointer: coarse)').matches || innerWidth < 1000;
+  try { renderer = new THREE.WebGLRenderer({ antialias: !touch || (devicePixelRatio || 1) < 2, alpha: true, powerPreference: touch ? 'default' : 'high-performance' }); } catch (e) { return false; }
   if (!renderer.getContext()) return false;
   eco.dataset.three = '1';
   const old = box.querySelector('.eco-cv'); if (old) old.style.display = 'none';
-  renderer.setPixelRatio(Math.min(1.75, devicePixelRatio || 1));
+  renderer.setPixelRatio(Math.min(touch ? 1.5 : 1.75, devicePixelRatio || 1));
+  renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); eco.dataset.three = ''; eco.classList.remove('is-3d'); renderer.domElement.style.display = 'none'; if (old) old.style.display = ''; });
   renderer.domElement.className = 'eco-gl';
   box.prepend(renderer.domElement);
 
@@ -113,6 +115,11 @@ export function mount(eco) {
   new ResizeObserver(size).observe(box);
   box.addEventListener('pointermove', (e) => { const b = box.getBoundingClientRect(); tmx = (e.clientX - b.left) / b.width - 0.5; tmy = (e.clientY - b.top) / b.height - 0.5; });
   box.addEventListener('pointerleave', () => { tmx = tmy = 0; });
+  let spin = 0, tspin = 0, dragX = null;
+  box.style.touchAction = 'pan-y';
+  box.addEventListener('pointerdown', (e) => { dragX = e.clientX; });
+  addEventListener('pointermove', (e) => { if (dragX === null) return; tspin += (e.clientX - dragX) / Math.max(200, box.clientWidth) * 3.2; dragX = e.clientX; }, { passive: true });
+  addEventListener('pointerup', () => { dragX = null; }); addEventListener('pointercancel', () => { dragX = null; });
   eco.addEventListener('eco:active', (e) => { active = e.detail; });
   const act = nodesEl.findIndex((n) => n.classList.contains('on')); if (act >= 0) active = act;
 
@@ -122,7 +129,8 @@ export function mount(eco) {
     const t = (now - t0) / 1000;
     mx += (tmx - mx) * 0.05; my += (tmy - my) * 0.05;
     const r = eco.getBoundingClientRect(); prog = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - innerHeight)));
-    const ang = t * 0.06 + prog * 1.2 + mx * 0.6;
+    spin += (tspin - spin) * 0.08;
+    const ang = t * (reduce ? 0.025 : 0.06) + prog * 1.2 + mx * 0.6 + spin;
     const asp = W / H, dist = W < 700 ? 10.5 : (asp < 0.9 ? 19 : asp < 1.3 ? 15.5 : 15), el = (asp < 1.3 ? 6.4 : 5.2) + my * 1.4 - prog * 0.8;
     cam.position.set(Math.sin(ang) * dist, el, Math.cos(ang) * dist);
     cam.lookAt(0, 0.7, 0);
@@ -154,10 +162,9 @@ export function mount(eco) {
     });
     if (core) { const [cx, cy] = project(coreGroup.position); core.style.left = cx + 'px'; core.style.top = (cy + (W < 560 ? 30 : 62)) + 'px'; }
     renderer.render(scene, cam);
-    if (vis && !reduce) requestAnimationFrame(frame);
+    if (vis) requestAnimationFrame(frame);
   }
-  new IntersectionObserver((es) => es.forEach((e) => { const was = vis; vis = e.isIntersecting; if (vis && !was && !reduce) requestAnimationFrame(frame); }), { rootMargin: '100px' }).observe(eco);
+  new IntersectionObserver((es) => es.forEach((e) => { const was = vis; vis = e.isIntersecting; if (vis && !was) requestAnimationFrame(frame); }), { rootMargin: '100px' }).observe(eco);
   requestAnimationFrame(frame);
-  if (reduce) eco.addEventListener('eco:active', () => requestAnimationFrame(frame));
   return true;
 }

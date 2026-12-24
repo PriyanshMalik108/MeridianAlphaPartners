@@ -582,7 +582,7 @@
     // upgrade to real-time 3D when the section approaches
     if ('IntersectionObserver' in window && !/[?&]no3d/.test(location.search)) {
       var io3 = new IntersectionObserver(function (es) { if (!es.some(function (e) { return e.isIntersecting; })) return; io3.disconnect();
-        import('./eco3d.js?v=my1cjhof').then(function (m) { if (m.mount(eco)) { eco.classList.add('is-3d'); } }).catch(function () {}); }, { rootMargin: '800px 0px' });
+        import('./eco3d.js?v=my1oy6m8').then(function (m) { if (m.mount(eco)) { eco.classList.add('is-3d'); var st = $('.eco-stage', eco); if (st && !$('.eco-hint', st)) { var h = doc.createElement('p'); h.className = 'eco-hint'; h.textContent = (window.MAP_T && window.MAP_T('Drag to turn the network')) || 'Drag to turn the network'; st.appendChild(h); } } }).catch(function () {}); }, { rootMargin: '800px 0px' });
       io3.observe(eco);
     }
   });
@@ -689,4 +689,85 @@
     else { visible = true; start(); }
     if (noVid) setInterval(function () { if (visible) setMarket((mi + 1) % M.length); }, 7000);
   });
+
+  /* ---------- v13: scroll-led decks and rails. The section holds still while it plays, then the page carries on. ---------- */
+  (function () {
+    var D = $$('[data-sdeck]'), R = $$('[data-srail]'); if (!D.length && !R.length) return;
+    var calm = matchMedia('(prefers-reduced-motion: reduce)'), short = matchMedia('(max-height: 479px)');
+    function off() { return calm.matches || short.matches; }
+    function cl(v, a, b) { return v < a ? a : v > b ? b : v; }
+    var secs = [], raf = 0;
+    function pos(s) { var r = s.el.getBoundingClientRect(), d = r.height - s.st.offsetHeight; return { y: -r.top, d: d, p: d > 0 ? -r.top / d : 0, near: r.top < innerHeight * 1.3 && r.bottom > -innerHeight * 0.3 }; }
+    function jump(s, p, smooth) { var o = pos(s), top = scrollY - o.y + cl(p, 0, 1) * o.d; if (window.__lenis && smooth !== false) window.__lenis.scrollTo(top, { duration: 0.9 }); else scrollTo({ top: top, behavior: smooth === false || calm.matches ? 'auto' : 'smooth' }); }
+    function wake() { if (!raf) raf = requestAnimationFrame(tick); }
+    function tick() { raf = 0; var more = false; secs.forEach(function (s) { if (s.off) return; var o = pos(s); if (!o.near) return; if (s.draw(o)) more = true; }); if (more) wake(); }
+    // chapter deck: one card at a time, each arriving from the right
+    D.forEach(function (el) {
+      var st = $('.st', el), b = $$('.sd-list button', el), S = $$('.sd-s', el), bar = $('.pbar i', el), num = $('.pnum', el), n = S.length, cur = -1, x = 0, from = 0, to = 0, t0 = -9e9;
+      var ofTxt = (window.MAP_T && window.MAP_T('of')) || 'of';
+      function mark(i) { if (i === cur) return; cur = i; b.forEach(function (k, j) { k.setAttribute('aria-selected', j === i ? 'true' : 'false'); k.tabIndex = j === i ? 0 : -1; }); S.forEach(function (k, j) { k.classList.toggle('on', j === i); $$('a', k).forEach(function (a) { a.tabIndex = j === i ? 0 : -1; }); }); if (num) num.textContent = (i + 1) + ' ' + ofTxt + ' ' + n; var L = b[i].parentNode; if (L.scrollWidth > L.clientWidth + 4) { var rtl = getComputedStyle(L).direction === 'rtl', lx = b[i].offsetLeft - 16; if (rtl) lx = Math.min(0, lx - (L.scrollWidth - L.clientWidth)); try { L.scrollTo({ left: lx, behavior: calm.matches ? 'auto' : 'smooth' }); } catch (e) { L.scrollLeft = lx; } } }
+      var rtlDir = doc.documentElement.dir === 'rtl' ? -1 : 1;
+      function set(v) { S.forEach(function (k, j) { var d = j - v; k.style.transform = 'translate3d(' + (rtlDir * (d > 0 ? Math.min(d, 1) * 100 : Math.max(d, -1) * 24)) + '%,0,0) scale(' + (d < 0 ? 1 + Math.max(d, -1) * 0.04 : 1) + ')'; k.style.visibility = d >= 1 || d <= -1 ? 'hidden' : 'visible'; var im = $('img', k); if (im) im.style.transform = 'translate3d(' + (rtlDir * cl(d, -1, 1) * -12) + '%,0,0) scale(1.18)'; }); }
+      var s = { el: el, st: st, draw: function (o) { var want = cl(Math.floor(o.p * n), 0, n - 1), now = performance.now(); if (want !== to) { from = x; to = want; t0 = now; } var q = cl((now - t0) / (680 + 120 * Math.min(3, Math.abs(to - from))), 0, 1); x = from + (to - from) * (1 - Math.pow(1 - q, 3)); set(x); mark(to); if (bar) bar.style.transform = 'scaleX(' + cl(o.p, 0, 1).toFixed(4) + ')'; return q < 1; } };
+      function go(i) { if (s.off) { x = to = i; mark(i); set(i); } else jump(s, (i + 0.5) / n); }
+      b.forEach(function (k, i) { k.addEventListener('click', function () { go(i); }); k.addEventListener('keydown', function (e) { var d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); var j = (i + d + n) % n; b[j].focus({ preventScroll: true }); go(j); } }); });
+      if (!$('.pbar', el) && 0) return;
+      s.size = function () { el.classList.toggle('flat', s.off); el.style.height = s.off ? '' : 'calc(' + (n * (innerWidth < 860 ? 58 : 52)) + 'vh + 100svh)'; if (s.off) { x = to = Math.max(0, cur); set(x); } };
+      mark(0); set(0); secs.push(s);
+    });
+    // rails: a row of cards that travels sideways as the page scrolls ("right": cards move left, "left": they move right)
+    R.forEach(function (el) {
+      var st = $('.st', el), w = $('.sr-w', el), t = $('.sr-trk', el), back = el.getAttribute('data-srail') === 'left', bar = $('.pbar i', el), bt = $$('.gn button', el), Dd = 0, x = null;
+      var rtl = doc.documentElement.dir === 'rtl' ? -1 : 1;
+      var s = { el: el, st: st, draw: function (o) { var want = (back ? 1 - cl(o.p, 0, 1) : cl(o.p, 0, 1)) * Dd; if (x === null) x = want; x += (want - x) * 0.14; if (Math.abs(want - x) < 0.3) x = want; t.style.transform = 'translate3d(' + (-x * rtl).toFixed(1) + 'px,0,0)'; if (bar) bar.style.transform = 'scaleX(' + (Dd ? (back ? 1 - x / Dd : x / Dd) : 1).toFixed(4) + ')'; return x !== want; } };
+      s.size = function () { t.style.transform = ''; w.classList.toggle('free', s.off); el.classList.toggle('flat', s.off); Dd = Math.max(0, t.scrollWidth - w.clientWidth); x = null; el.style.height = s.off ? '' : 'calc(100svh + ' + Math.round(Dd * 1.05) + 'px)'; };
+      function step() { var c = t.children[0]; return c ? c.getBoundingClientRect().width + parseFloat(getComputedStyle(t).columnGap || 0) : 300; }
+      bt.forEach(function (k, i) { k.addEventListener('click', function () { var d = i ? 1 : -1; if (s.off) w.scrollBy({ left: d * step() * rtl, behavior: calm.matches ? 'auto' : 'smooth' }); else { var o = pos(s); jump(s, cl(o.p, 0, 1) + (back ? -d : d) * step() / Math.max(1, Dd)); } }); });
+      t.addEventListener('focusin', function (e) { if (s.off || !e.target.matches(':focus-visible')) return; w.scrollLeft = 0; var c = e.target.closest('.sr-c'), l = c.offsetLeft - (w.clientWidth - c.offsetWidth) / 2, q = cl(l / Math.max(1, Dd), 0, 1); jump(s, back ? 1 - q : q, false); });
+      w.addEventListener('scroll', function () { if (!s.off && w.scrollLeft) w.scrollLeft = 0; });
+      secs.push(s);
+    });
+    var W = 0, Hh = 0;
+    function size(f) { if (!f && innerWidth === W && Math.abs(innerHeight - Hh) < 130) return; W = innerWidth; Hh = innerHeight; secs.forEach(function (s) { s.off = off(); s.size(); }); wake(); }
+    doc.documentElement.classList.add('sc-on'); size(true);
+    addEventListener('scroll', wake, { passive: true }); addEventListener('resize', function () { size(); }); addEventListener('load', function () { size(true); });
+    if (calm.addEventListener) calm.addEventListener('change', function () { size(true); });
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(function () { size(true); });
+    if (window.__lenis && window.__lenis.on) window.__lenis.on('scroll', wake);
+  })();
+
+  /* v13.1 MAP mark reveal: scroll scrubs the film */
+  (function () {
+    var R = doc.querySelector('[data-reveal]'); if (!R) return;
+    var v = R.querySelector('video'), beats = R.querySelectorAll('.rv-beats li'), bars = R.querySelectorAll('.rv-bar i');
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var mob = window.innerWidth < 860 && window.innerHeight > window.innerWidth;
+    if (mob) v.poster = v.getAttribute('data-pm');
+    if (calm) { R.classList.add('off'); return; }
+    var K = [[0, 0], [.16, 1.85], [.23, 1.85], [.27, 2.05], [.38, 3.35], [.44, 3.35], [.47, 3.6], [.57, 4.85], [.62, 4.85], [.65, 5.05], [.88, 7.92], [1, 7.92]];
+    var B = [[0, 1.95], [1.95, 3.5], [3.5, 4.95], [4.95, 7.92]];
+    var tgt = 0, cur = -1, ready = false, seeking = false, last = -1, src = false;
+    function T(p) { for (var i = 1; i < K.length; i++) if (p <= K[i][0]) { var a = K[i - 1], b = K[i], f = (p - a[0]) / ((b[0] - a[0]) || 1); return a[1] + (b[1] - a[1]) * f; } return 7.92; }
+    function load() { if (src) return; src = true; var u = v.getAttribute(mob ? 'data-m' : 'data-d');
+      var set = function (x) { v.src = x; v.load(); };
+      if (window.fetch && window.URL && URL.createObjectURL) fetch(u).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (bl) { set(URL.createObjectURL(bl)); }).catch(function () { set(u); }); else set(u);
+      v.addEventListener('loadeddata', function () { ready = true; var pp = v.play(); if (pp && pp.then) pp.then(function () { v.pause(); }).catch(function () {}); }, { once: true });
+      v.addEventListener('seeked', function () { seeking = false; });
+    }
+    new IntersectionObserver(function (e) { if (e[0].isIntersecting) load(); }, { rootMargin: '150% 0px' }).observe(R);
+    function frame() {
+      var r = R.getBoundingClientRect(), H = R.offsetHeight - window.innerHeight;
+      if (r.bottom > -50 && r.top < window.innerHeight + 50) {
+        var p = Math.min(1, Math.max(0, -r.top / (H || 1)));
+        R.classList.toggle('go', p > 0.02);
+        tgt = T(p);
+        var bi = 0; for (var i = 0; i < 4; i++) if (tgt >= B[i][0] - 0.001) bi = i;
+        if (bi !== last) { last = bi; beats.forEach(function (li, j) { li.classList.toggle('on', j === bi); li.classList.toggle('past', j < bi); }); }
+        bars.forEach(function (b, j) { var f = Math.min(1, Math.max(0, (tgt - B[j][0]) / (Math.min(B[j][1], 7.92) - B[j][0]))); b.style.setProperty('--f', f.toFixed(3)); });
+        if (ready && !seeking) { cur = cur < 0 ? tgt : cur + (tgt - cur) * 0.35; if (Math.abs(cur - v.currentTime) > 0.03) { seeking = true; try { v.currentTime = cur; } catch (x) { seeking = false; } } }
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
 })();
