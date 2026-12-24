@@ -582,7 +582,7 @@
     // upgrade to real-time 3D when the section approaches
     if ('IntersectionObserver' in window && !/[?&]no3d/.test(location.search)) {
       var io3 = new IntersectionObserver(function (es) { if (!es.some(function (e) { return e.isIntersecting; })) return; io3.disconnect();
-        import('./eco3d.js?v=my1655i5').then(function (m) { if (m.mount(eco)) { eco.classList.add('is-3d'); } }).catch(function () {}); }, { rootMargin: '800px 0px' });
+        import('./eco3d.js?v=my16yuc8').then(function (m) { if (m.mount(eco)) { eco.classList.add('is-3d'); } }).catch(function () {}); }, { rootMargin: '800px 0px' });
       io3.observe(eco);
     }
   });

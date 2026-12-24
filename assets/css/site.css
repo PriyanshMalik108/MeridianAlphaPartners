@@ -164,7 +164,7 @@ body.mm-open .mm li{opacity:1;transform:none}
 .mm li a{display:flex;align-items:baseline;gap:16px;padding:16px 0;font:600 clamp(1.9rem,7vw,2.8rem)/1 var(--serif);text-decoration:none;transition:color .25s,padding-left .4s var(--ease)}
 .mm li a::before{content:counter(m,decimal-leading-zero);font:400 .72rem/1 var(--mono);color:var(--gold);letter-spacing:.1em}
 .mm li a:hover{color:var(--gold2);padding-left:8px}
-.mm .foot{margin-top:36px;display:flex;flex-wrap:wrap;gap:14px}
+.mm .mm-foot{margin-top:36px;display:flex;flex-wrap:wrap;gap:14px}
 
 /* preloader + curtain */
 .pre{position:fixed;inset:0;z-index:300;background:var(--abyss);display:grid;place-items:center;transition:clip-path 1s var(--ease2) .1s;clip-path:inset(0 0 0 0)}
@@ -875,7 +875,7 @@ h1,h2,h3,h4{font-weight:500}
 .mm li a{color:var(--navy);font-weight:500}
 .mm li a::before{color:var(--golddk)}
 .mm li a:hover{color:var(--golddk)}
-.mm .foot .btn[lang]{color:var(--navy)!important;border-color:var(--line2)!important}
+.mm .mm-foot .btn[lang]{color:var(--navy)!important;border-color:var(--line2)!important}
 
 /* ---------- buttons: ink primary, brass on hover ---------- */
 .btn{min-height:54px;padding:0 26px;font-weight:500;letter-spacing:.02em;border-radius:0}
@@ -1634,3 +1634,32 @@ body{background:#F8F6F1}
 .hero-film[data-tone=day] h1,.hero-film[data-tone=day] .lead{text-shadow:0 1px 2px rgba(4,10,22,.55),0 4px 30px rgba(4,10,22,.65)}
 @media (max-width:900px){.hero-film[data-tone=day] .film-shade{opacity:.72}.hero-film[data-tone=dusk] .film-shade{opacity:.85}}
 .bstamp{font-style:normal;opacity:.55;margin-left:10px;font-size:.92em}
+/* v11.1: mobile menu tidy */
+.mm .mm-dl a{border-style:solid!important;border-radius:16px!important}
+.mm .mm-foot .btn{flex:1 1 auto;justify-content:center}
+/* v11.1: ecosystem on phones/tablets — static stage, readable cards, no overlap */
+@media (max-width:1000px){
+  .eco-stage{position:relative!important;top:auto!important;order:-1;padding:0!important;background:none!important;margin-bottom:10px}
+  .eco-box{height:min(62vw,360px)!important;aspect-ratio:auto!important;max-width:640px;margin:0 auto;overflow:hidden!important}
+  .eco-n b{display:none!important}
+  .eco-c{min-height:0!important;opacity:1!important;padding:26px 0!important;justify-content:flex-start!important}
+  .eco-c .k{color:#E9CF98}
+  .eco-c.on h3{color:#E9CF98}
+  .eco-head{margin-bottom:24px!important}
+}
+/* v11.1: footer on phones — two link columns; dark-panel button contrast */
+@media (max-width:760px){
+  .foot .grid{grid-template-columns:1fr 1fr!important;gap:28px 20px}
+  .foot .grid>div:first-child,.foot .grid>div:last-child{grid-column:1/-1}
+  .foot .big{font-size:clamp(3rem,16vw,5rem)}
+}
+.cta-p .btn.gold,.eco .btn.gold,.dk .btn.gold,.subband .btn.gold{background:#E9CF98!important;color:#0B1B36!important;border-color:#E9CF98!important}
+.cta-p .btn.gold:hover{background:#fff!important}
+body.mm-open .top .kbtn,body.mm-open .top .burger{color:var(--navy)!important;border-color:var(--line2)!important;background:transparent!important}
+body.mm-open .top .kbtn svg{stroke:var(--navy)}
+@media (max-width:1000px){.eco-box{height:min(78vw,420px)!important}}
+body.mm-open .burger span{top:50%!important;margin-top:-.5px}
+body.mm-open .burger span:nth-child(1){transform:rotate(45deg)!important}
+body.mm-open .burger span:nth-child(2){opacity:0!important}
+body.mm-open .burger span:nth-child(3){transform:rotate(-45deg)!important}
+.burger:focus:not(:focus-visible),.kbtn:focus:not(:focus-visible){outline:none}

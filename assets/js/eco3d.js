@@ -1,5 +1,5 @@
 // MAP ecosystem — real-time 3D capital network (three.js). Loaded lazily by site.js.
-import * as THREE from './three.module.min.js?v=my1655i5';
+import * as THREE from './three.module.min.js?v=my16yuc8';
 
 const GOLD = new THREE.Color('#E3C68C');
 const GOLD_D = new THREE.Color('#B8925A');
@@ -123,7 +123,7 @@ export function mount(eco) {
     mx += (tmx - mx) * 0.05; my += (tmy - my) * 0.05;
     const r = eco.getBoundingClientRect(); prog = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - innerHeight)));
     const ang = t * 0.06 + prog * 1.2 + mx * 0.6;
-    const asp = W / H, dist = (asp < 0.9 ? 19 : asp < 1.3 ? 15.5 : 15), el = (asp < 1.3 ? 6.4 : 5.2) + my * 1.4 - prog * 0.8;
+    const asp = W / H, dist = W < 700 ? 10.5 : (asp < 0.9 ? 19 : asp < 1.3 ? 15.5 : 15), el = (asp < 1.3 ? 6.4 : 5.2) + my * 1.4 - prog * 0.8;
     cam.position.set(Math.sin(ang) * dist, el, Math.cos(ang) * dist);
     cam.lookAt(0, 0.7, 0);
     ico.rotation.y = t * 0.25; ico.rotation.x = t * 0.12;
