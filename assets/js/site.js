@@ -582,7 +582,7 @@
     // upgrade to real-time 3D when the section approaches
     if ('IntersectionObserver' in window && !/[?&]no3d/.test(location.search)) {
       var io3 = new IntersectionObserver(function (es) { if (!es.some(function (e) { return e.isIntersecting; })) return; io3.disconnect();
-        import('./eco3d.js?v=my1oy6m8').then(function (m) { if (m.mount(eco)) { eco.classList.add('is-3d'); var st = $('.eco-stage', eco); if (st && !$('.eco-hint', st)) { var h = doc.createElement('p'); h.className = 'eco-hint'; h.textContent = (window.MAP_T && window.MAP_T('Drag to turn the network')) || 'Drag to turn the network'; st.appendChild(h); } } }).catch(function () {}); }, { rootMargin: '800px 0px' });
+        import('./eco3d.js?v=my1y2jxx').then(function (m) { if (m.mount(eco)) { eco.classList.add('is-3d'); var st = $('.eco-stage', eco); if (st && !$('.eco-hint', st)) { var h = doc.createElement('p'); h.className = 'eco-hint'; h.textContent = (window.MAP_T && window.MAP_T('Drag to turn the network')) || 'Drag to turn the network'; st.appendChild(h); } } }).catch(function () {}); }, { rootMargin: '800px 0px' });
       io3.observe(eco);
     }
   });
@@ -748,7 +748,7 @@
     var B = [[0, 1.95], [1.95, 3.5], [3.5, 4.95], [4.95, 7.92]];
     var tgt = 0, cur = -1, ready = false, seeking = false, last = -1, src = false;
     function T(p) { for (var i = 1; i < K.length; i++) if (p <= K[i][0]) { var a = K[i - 1], b = K[i], f = (p - a[0]) / ((b[0] - a[0]) || 1); return a[1] + (b[1] - a[1]) * f; } return 7.92; }
-    function load() { if (src) return; src = true; var u = v.getAttribute(mob ? 'data-m' : 'data-d');
+    function load() { if (src) return; src = true; var u = v.getAttribute(mob ? 'data-m' : (window.innerWidth * (window.devicePixelRatio || 1) > 2200 ? 'data-q' : 'data-d'));
       var set = function (x) { v.src = x; v.load(); };
       if (window.fetch && window.URL && URL.createObjectURL) fetch(u).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (bl) { set(URL.createObjectURL(bl)); }).catch(function () { set(u); }); else set(u);
       v.addEventListener('loadeddata', function () { ready = true; var pp = v.play(); if (pp && pp.then) pp.then(function () { v.pause(); }).catch(function () {}); }, { once: true });
