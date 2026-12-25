@@ -10,11 +10,7 @@
   /* ---------- preloader ---------- */
   var pre = $('.pre');
   if (pre) {
-    if (store('map-seen') || reduce) { pre.remove(); pre = null; }
-    else {
-      store('map-seen', '1');
-      setTimeout(function () { pre.classList.add('done'); setTimeout(function () { pre && pre.remove(); }, 1100); }, 1500);
-    }
+    pre.remove(); pre = null;
   }
 
   /* ---------- page curtain transitions ---------- */
@@ -28,14 +24,12 @@
     return /\.html$|\/$/.test(a.pathname);
   }
   if (cur && !reduce) {
-    if (!pre) { cur.classList.add('out'); }
+    cur.remove();
     doc.addEventListener('click', function (e) {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       var a = e.target.closest && e.target.closest('a');
       if (!isInternal(a)) return;
-      e.preventDefault();
-      cur.classList.remove('out'); void cur.offsetWidth; cur.classList.add('in');
-      setTimeout(function () { location.href = a.href; }, 400);
+      /* v14: no artificial delay, the browser navigates straight away */
     });
     var pfSeen = {};
     function prefetch(e) { var a = e.target.closest && e.target.closest('a'); if (!isInternal(a) || pfSeen[a.href]) return; pfSeen[a.href] = 1; var l = doc.createElement('link'); l.rel = 'prefetch'; l.href = a.href; doc.head.appendChild(l); }
@@ -44,7 +38,7 @@
   }
 
   /* ---------- header ---------- */
-  var top = $('.top'), lastY = 0;
+  var top = $('.top'), lastY = 0, progEl = null;
   function onScroll() {
     var y = window.scrollY || 0;
     if (top) {
@@ -52,7 +46,7 @@
       top.classList.toggle('hide', y > 200 && y > lastY && !body.classList.contains('mm-open'));
     }
     lastY = y;
-    var pr = $('.progress');
+    var pr = progEl || (progEl = $('.progress'));
     if (pr) { var h = doc.documentElement.scrollHeight - innerHeight; pr.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, y / h) : 0) + ')'; }
   }
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
@@ -84,7 +78,7 @@
   /* ---------- reveals ---------- */
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }) : null;
+  }, { rootMargin: '0px 0px 6% 0px', threshold: 0.01 }) : null;
   $$('.rv,.lines,.imgrv,.route,.chart').forEach(function (el) { if (io && !reduce) io.observe(el); else el.classList.add('in'); });
 
   /* counters */
@@ -147,14 +141,14 @@
       v.onerror = function () { fails++; load(v, (i + 1) % clips.length, tries - 1); };
       v.onloadedmetadata = function () { try { v.currentTime = c[1]; } catch (e) {} };
       v.oncanplay = function () { if (v._ready) return; v._ready = true; if ((cur < 0 || v._jump) && !paused && visible) { v._jump = false; show(v); } };
-      v.src = innerWidth < 1100 ? c[0].replace('map-1080', 'map-720').replace('bk-1080', 'bk-720') : c[0]; v.load();
+      v.src = innerWidth < 1280 ? c[0].replace('-1080.mp4', '-720.mp4') : c[0]; v.load();
     }
     function show(v) {
       if (dead) return;
       var old = cur >= 0 ? V[cur] : null; cur = V.indexOf(v); v._due = false; v.loop = false;
       var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
       v.classList.add('on'); if (old) old.classList.remove('on');
-      v.style.filter = GR[clips[v._i][6]] || 'none'; sec.setAttribute('data-tone', clips[v._i][6] || 'night'); f.classList.add('on', 'clips'); sec.classList.add('chaps-on'); okAny = true; setCap(clips[v._i]); setChap(v._i); setBtn();
+      v.style.filter = 'none'; sec.setAttribute('data-tone', clips[v._i][6] || 'night'); f.classList.add('on', 'clips'); sec.classList.add('chaps-on'); okAny = true; setCap(clips[v._i]); setChap(v._i); setBtn();
       var nv = V[1 - cur];
       setTimeout(function () { if (old) old.pause(); load(nv, (v._i + 1) % clips.length, clips.length); }, 1500);
     }
@@ -182,7 +176,7 @@
   /* ---------- smooth scrolling (Lenis) ---------- */
   var lenis = null;
   if (window.Lenis && !reduce && fine) {
-    lenis = new window.Lenis({ lerp: 0.085, wheelMultiplier: 0.95, smoothWheel: true }); window.__lenis = lenis;
+    lenis = new window.Lenis({ lerp: 0.14, wheelMultiplier: 1, smoothWheel: true }); window.__lenis = lenis;
     (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(performance.now());
     window.MAPLenis = lenis;
     doc.addEventListener('click', function (e) {
@@ -582,7 +576,7 @@
     // upgrade to real-time 3D when the section approaches
     if ('IntersectionObserver' in window && !/[?&]no3d/.test(location.search)) {
       var io3 = new IntersectionObserver(function (es) { if (!es.some(function (e) { return e.isIntersecting; })) return; io3.disconnect();
-        import('./eco3d.js?v=my1y2jxx').then(function (m) { if (m.mount(eco)) { eco.classList.add('is-3d'); var st = $('.eco-stage', eco); if (st && !$('.eco-hint', st)) { var h = doc.createElement('p'); h.className = 'eco-hint'; h.textContent = (window.MAP_T && window.MAP_T('Drag to turn the network')) || 'Drag to turn the network'; st.appendChild(h); } } }).catch(function () {}); }, { rootMargin: '800px 0px' });
+        import('./eco3d.js?v=my2lpfxp').then(function (m) { if (m.mount(eco)) { eco.classList.add('is-3d'); var st = $('.eco-stage', eco); if (st && !$('.eco-hint', st)) { var h = doc.createElement('p'); h.className = 'eco-hint'; h.textContent = (window.MAP_T && window.MAP_T('Drag to turn the network')) || 'Drag to turn the network'; st.appendChild(h); } } }).catch(function () {}); }, { rootMargin: '800px 0px' });
       io3.observe(eco);
     }
   });
@@ -755,7 +749,10 @@
       v.addEventListener('seeked', function () { seeking = false; });
     }
     new IntersectionObserver(function (e) { if (e[0].isIntersecting) load(); }, { rootMargin: '150% 0px' }).observe(R);
+    var near = false, rid = 0;
+    new IntersectionObserver(function (e) { near = e[0].isIntersecting; if (near && !rid) rid = requestAnimationFrame(frame); }, { rootMargin: '20% 0px' }).observe(R);
     function frame() {
+      rid = 0; if (!near) return;
       var r = R.getBoundingClientRect(), H = R.offsetHeight - window.innerHeight;
       if (r.bottom > -50 && r.top < window.innerHeight + 50) {
         var p = Math.min(1, Math.max(0, -r.top / (H || 1)));
@@ -766,8 +763,7 @@
         bars.forEach(function (b, j) { var f = Math.min(1, Math.max(0, (tgt - B[j][0]) / (Math.min(B[j][1], 7.92) - B[j][0]))); b.style.setProperty('--f', f.toFixed(3)); });
         if (ready && !seeking) { cur = cur < 0 ? tgt : cur + (tgt - cur) * 0.35; if (Math.abs(cur - v.currentTime) > 0.03) { seeking = true; try { v.currentTime = cur; } catch (x) { seeking = false; } } }
       }
-      requestAnimationFrame(frame);
+      rid = requestAnimationFrame(frame);
     }
-    requestAnimationFrame(frame);
   })();
 })();

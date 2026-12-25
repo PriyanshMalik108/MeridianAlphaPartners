@@ -1926,3 +1926,16 @@ html[dir=rtl] .gn button:first-child svg{transform:none!important}html[dir=rtl] 
  .reveal .rv-bar{margin-top:18px}
  .reveal .eyebrow{margin-bottom:12px}
 }
+
+/* v14 performance: instant navigation with a light cross-fade where supported */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
+.pre,.curtain{display:none!important}
+/* v14 performance: quicker, lighter entrance reveals */
+.rv{transition-duration:.5s,.55s!important}
+.rv:not(.in){transform:translateY(14px)}
+.lines .l>span{transition-duration:.6s!important}
+.lines .l:nth-child(2)>span{transition-delay:.05s!important}.lines .l:nth-child(3)>span{transition-delay:.1s!important}.lines .l:nth-child(4)>span{transition-delay:.15s!important}
+.dl1{transition-delay:.04s!important}.dl2{transition-delay:.08s!important}.dl3{transition-delay:.12s!important}.dl4{transition-delay:.16s!important}
+.imgrv img{transition-duration:.7s!important}
+.split .ph img,.feature .ph img,.case-h .ph img{transition-duration:.9s}
